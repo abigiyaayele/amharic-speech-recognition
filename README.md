@@ -2,7 +2,7 @@
 
 Whisper, a speech recognition model from OpenAI, fine-tuned on about 11 hours of Amharic recordings and compared before and after.
 
-Whisper knows over 90 languages, but it was trained on very little Amharic and usually writes nonsense for it. This project measures how much a few thousand recordings and a free GPU can improve that.
+Whisper knows over 90 languages, but it was trained on very little Amharic and usually writes nonsense for it. With a few thousand recordings and a free GPU, this project cut its word error rate from 210% to 44%.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/abigiyaayele/amharic-speech-recognition/blob/main/notebooks/finetune_whisper_amharic.ipynb)
 
@@ -27,17 +27,60 @@ No sentence appears in more than one part. Eight training recordings are left ou
 
 ## Results
 
-Not trained yet. The before and after scores will go here.
+Training for 1,600 steps on a free Colab T4 GPU took Whisper from unusable to mostly readable Amharic. Scores are on 200 test recordings the model never trained on.
 
 | | Before | After |
 |---|---|---|
-| Word error rate (WER) | | |
-| WER, same sounds merged | | |
-| Character error rate (CER) | | |
+| Word error rate (WER) | 210.1% | **44.2%** |
+| WER, same sounds merged | 210.1% | **42.8%** |
+| Character error rate (CER) | 202.1% | **14.9%** |
 
 Lower is better. The scores can go above 100% when a model writes many extra words.
 
 **Why "same sounds merged"?** Amharic has letters that sound the same, such as ሰ and ሠ, and people spell the same word with either one. This score does not count those as mistakes.
+
+### Examples
+
+"In nature, plants look their best, so resist the temptation to remove even one specimen."
+
+| | |
+|---|---|
+| Expected | በተፈጥሮ ውስጥ ሲሆኑ እፅዋት ምርጥ ሆነው ስለሚታዩ አንድ ናሙና እንኳን የማስወገድ ሙከራውን ይቃወሙ |
+| Before | בטפת ראוסטסי הונו, איזו עט מרט אהונאוס למיטאיו, אנד נמונה אנכון ים אסוקד מוקראון יקאו המו. |
+| After | በተፈጥሮ ውስጥ ሲሆኑ እፅዋት **ምር ጥሆናው** ስለሚታዩ አንድ ናሙና እንኳን የማስወገድ ሙከራውን ይቃወሙ |
+
+"So the note may have been added only as a label."
+
+| | |
+|---|---|
+| Expected | ስለዚህ ፣ ማስታወሻው እንደ መለያ ብቻ የታከለ ሊሆን ይችላል |
+| Before | סלזי, מסטاشיו, אין דם הילהבץ'ה יתקלן ניהון, אישלן. |
+| After | ስለዚህ **ማስታዋሻው እንደመለያ** ብቻ የታከለ ሊሆን **ይችላን** |
+
+The first is one of the best transcripts, with 15% WER. The second, at 50%, is closer to a typical one.
+
+Before training, Whisper mostly wrote the Amharic sounds in Hebrew letters.
+
+### Common mistakes
+
+From all 200 test transcripts, which contain 1,508 word errors. None of the 200 is completely correct, so the text always needs checking.
+
+- **One or two wrong letters:** the most common mistake. In about a third of the errors the word is only one letter off, and in over half it is one or two. This is why WER is so much higher than CER.
+- **Wrong vowel:** when one letter is swapped for another, it is usually the right consonant with a different vowel, such as ውሃ written as ወሃ.
+- **Words joined or split:** about 4 in 10 errors are in places where the model wrote a different number of words, such as ምርጥ ሆነው written as ምር ጥሆናው. Most of these have wrong letters too.
+- **Numbers:** only 19 of the 56 numbers written in digits came out right. For example, 2011 became 1911.
+- **Names and foreign words:** አርስቶትል (Aristotle) became አሪስቶችል.
+
+### Did it train long enough?
+
+| Step | Validation loss | Validation CER |
+|---|---|---|
+| 400 | 0.229 | 20.8% |
+| 800 | 0.159 | 14.1% |
+| 1,200 | 0.145 | 12.5% |
+| 1,600 | 0.146 | 12.0% |
+
+Most of the improvement came early. By the end the loss had stopped falling and CER was improving only slightly, so more recordings or a larger model would probably help more than extra steps.
 
 ## Run it
 
@@ -51,7 +94,7 @@ If Colab disconnects, run it again and training continues from the last save.
 - The recordings are people reading calmly. Expect more mistakes with everyday speech, noise or strong accents.
 - All the test and validation speakers are labelled female, so the scores say little about male voices.
 - Whisper writes most Amharic letters as three separate pieces, which makes it slower and harder to train than for English.
-- This is a learning project. Larger models trained on more Amharic do better, such as [BuzzASR Amharic](https://huggingface.co/BuzzASR/amharic), which reports 33.9% WER on FLEURS.
+- This is a learning project. A larger model trained on more Amharic does better: [BuzzASR Amharic](https://huggingface.co/BuzzASR/amharic) reports 33.9% WER on FLEURS. The two scores were not measured in exactly the same way.
 
 ## Author
 
