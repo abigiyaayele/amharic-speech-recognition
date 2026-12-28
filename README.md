@@ -57,16 +57,30 @@ Lower is better. The scores can go above 100% when a model writes many extra wor
 | Before | סלזי, מסטاشיו, אין דם הילהבץ'ה יתקלן ניהון, אישלן. |
 | After | ስለዚህ **ማስታዋሻው እንደመለያ** ብቻ የታከለ ሊሆን **ይችላን** |
 
+The first is one of the best transcripts, with 15% WER. The second, at 50%, is closer to a typical one.
+
 Before training, Whisper mostly wrote the Amharic sounds in Hebrew letters.
 
 ### Common mistakes
 
-These come from reading 10 of the 200 transcripts.
+From all 200 test transcripts, which contain 1,508 word errors. None of the 200 is completely correct, so the text always needs checking.
 
-- **Spaces in the wrong place:** ምርጥ ሆነው became ምር ጥሆናው. Almost every letter is right, but both words count as wrong.
-- **One wrong letter or vowel:** የመሬት became የምሬት. This is the main reason WER is so much higher than CER.
+- **One or two wrong letters:** the most common mistake. In about a third of the errors the word is only one letter off, and in over half it is one or two. This is why WER is so much higher than CER.
+- **Wrong vowel:** when one letter is swapped for another, it is usually the right consonant with a different vowel, such as ውሃ written as ወሃ.
+- **Words joined or split:** about 4 in 10 errors are in places where the model wrote a different number of words, such as ምርጥ ሆነው written as ምር ጥሆናው. Most of these have wrong letters too.
+- **Numbers:** only 19 of the 56 numbers written in digits came out right. For example, 2011 became 1911.
 - **Names and foreign words:** አርስቶትል (Aristotle) became አሪስቶችል.
-- **Numbers:** the expected text has 6.5 in digits. The model tried to write it in words and got them wrong.
+
+### Did it train long enough?
+
+| Step | Validation loss | Validation CER |
+|---|---|---|
+| 400 | 0.229 | 20.8% |
+| 800 | 0.159 | 14.1% |
+| 1,200 | 0.145 | 12.5% |
+| 1,600 | 0.146 | 12.0% |
+
+Most of the improvement came early. By the end the loss had stopped falling and CER was improving only slightly, so more recordings or a larger model would probably help more than extra steps.
 
 ## Run it
 
